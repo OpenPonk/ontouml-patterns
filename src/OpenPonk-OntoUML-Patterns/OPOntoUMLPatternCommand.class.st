@@ -29,8 +29,19 @@ OPOntoUMLPatternCommand >> defaultMenuIcon [
 
 { #category : 'execution' }
 OPOntoUMLPatternCommand >> execute [
-	"Instantiates the ontological pattern and opens a diagram for it in the editor."
-	OntoUMLPatternsUI createPatternDiagramFor: self patternClass inEditor: self editor
+	"Instantiates the ontological pattern, adds it to the project, and opens a diagram for it."
+
+	| patternModel openPonkDiagram activeProjectController openedEditor |
+	patternModel := self patternClass getModel.
+	activeProjectController := self editor workbench projectController.
+	openPonkDiagram := OPOpenPonkDiagram forModelElement: patternModel.
+	activeProjectController project addDiagram: openPonkDiagram.
+	activeProjectController project announcer announce: (OPModelAdded model: patternModel).
+	activeProjectController project announcer announce: (OPDiagramAdded diagram: openPonkDiagram).
+	openedEditor := activeProjectController openEditorOnDiagram: openPonkDiagram.
+	openedEditor diagramController
+		showAllElements;
+		applyDefaultLayout
 ]
 
 { #category : 'accessing' }

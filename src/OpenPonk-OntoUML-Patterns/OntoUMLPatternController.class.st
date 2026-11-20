@@ -25,13 +25,6 @@ OntoUMLPatternController class >> getEmptyModel [
 ]
 
 { #category : 'scripts' }
-OntoUMLPatternController class >> openExampleEmptyModel [
-	| controller |
-	controller := self new.
-	^ controller openModel: controller emptyModel.
-]
-
-{ #category : 'scripts' }
 OntoUMLPatternController class >> profile [
 	^ OntoUMLProfileFactory profile.
 ]

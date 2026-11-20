@@ -11,15 +11,16 @@ Class {
 
 { #category : 'model creation' }
 CharacterizationPattern class >> getModel [
+
 	| model mode characterized characterization |
 	model := OntoUMLPatternController getEmptyModel.
-	model name: self name , ' Model'.
-	mode 	:= self createClass: 'Mode' withStereotype: OntoUMLMode. 
-	characterized 	:= self createClass: 'Characterized' withStereotype: OntoUMLKind.
+	model name: self name asString , ' Model'.
+	mode := self createClass: 'Mode' withStereotype: OntoUMLMode.
+	characterized := self createClass: 'Characterized' withStereotype: OntoUMLKind.
 	characterization := self createAssociationFrom: characterized to: mode with: OntoUMLCharacterization new.
-	model packagedElements 
+	model packagedElements
 		add: mode;
 		add: characterized;
 		add: characterization.
-	^ model.
+	^ model
 ]

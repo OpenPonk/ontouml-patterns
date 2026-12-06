@@ -12,24 +12,5 @@ Class {
 { #category : 'model creation' }
 PartitionCategoryPattern class >> getModel [
 
-	| model general specificA specificB generalizationA generalizationB generalizationSet |
-	model := OntoUMLPatternController getEmptyModel.
-	model name: self name asString , ' Model'.
-	general := self createClass: 'General' withStereotype: OntoUMLCategory.
-	specificA := self createClass: 'SpecificA' withStereotype: OntoUMLCategory.
-	specificB := self createClass: 'SpecificB' withStereotype: OntoUMLCategory.
-	generalizationA := self createGeneralizationFor: general withSpecific: specificA.
-	generalizationB := self createGeneralizationFor: general withSpecific: specificB.
-	generalizationSet := OPUMLGeneralizationSet new.
-	generalizationSet isDisjoint: true.
-	generalizationSet isCovering: true.
-	generalizationSet generalizations: {
-			generalizationA.
-			generalizationB }.
-	model packagedElements
-		add: general;
-		add: specificA;
-		add: specificB;
-		add: generalizationSet.
-	^ model
+	^ self createPartitionModelWithGeneral: OntoUMLCategory specific: OntoUMLCategory
 ]

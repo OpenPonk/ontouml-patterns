@@ -12,17 +12,7 @@ Class {
 { #category : 'model creation' }
 GeneralizationMixinPattern class >> getModel [
 
-	| model general specificA specificB |
-	model := OntoUMLPatternController getEmptyModel.
-	model name: self name asString , ' Model'.
-	general := self createClass: 'General' withStereotype: OntoUMLMixin.
-	specificA := self createClass: 'Rigid type' withStereotype: OntoUMLKind.
-	specificB := self createClass: 'Non-rigid type' withStereotype: OntoUMLRoleMixin.
-	self createGeneralizationFor: general withSpecific: specificA.
-	self createGeneralizationFor: general withSpecific: specificB.
-	model packagedElements
-		add: general;
-		add: specificA;
-		add: specificB.
-	^ model
+	^ self createGeneralizationModelWithGeneral: OntoUMLMixin specifics: {
+			  ('Rigid type' -> OntoUMLKind).
+			  ('Non-rigid type' -> OntoUMLRoleMixin) }
 ]

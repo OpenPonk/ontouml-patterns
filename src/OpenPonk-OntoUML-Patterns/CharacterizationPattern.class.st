@@ -13,8 +13,7 @@ Class {
 CharacterizationPattern class >> getModel [
 
 	| model mode characterized characterization |
-	model := OntoUMLPatternController getEmptyModel.
-	model name: self name asString , ' Model'.
+	model := self createModel.
 	mode := self createClass: 'Mode' withStereotype: OntoUMLMode.
 	characterized := self createClass: 'Characterized' withStereotype: OntoUMLKind.
 	characterization := self createAssociationFrom: characterized to: mode with: OntoUMLCharacterization new.

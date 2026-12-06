@@ -12,17 +12,7 @@ Class {
 { #category : 'model creation' }
 GeneralizationRoleMixinPattern class >> getModel [
 
-	| model general specificA specificB |
-	model := OntoUMLPatternController getEmptyModel.
-	model name: self name asString , ' Model'.
-	general := self createClass: 'General' withStereotype: OntoUMLRoleMixin.
-	specificA := self createClass: 'Role/RoleMixinA' withStereotype: OntoUMLRole.
-	specificB := self createClass: 'Role/RoleMixinB' withStereotype: OntoUMLRoleMixin.
-	self createGeneralizationFor: general withSpecific: specificA.
-	self createGeneralizationFor: general withSpecific: specificB.
-	model packagedElements
-		add: general;
-		add: specificA;
-		add: specificB.
-	^ model
+	^ self createGeneralizationModelWithGeneral: OntoUMLRoleMixin specifics: {
+			  ('Role/RoleMixinA' -> OntoUMLRole).
+			  ('Role/RoleMixinB' -> OntoUMLRoleMixin) }
 ]

@@ -13,8 +13,7 @@ Class {
 FormalRelationPattern class >> getModel [
 
 	| model endurantA endurantB formal |
-	model := OntoUMLPatternController getEmptyModel.
-	model name: self name asString , ' Model'.
+	model := self createModel.
 	endurantA := self createClass: 'Endurant/Moment A' withStereotype: OntoUMLKind.
 	endurantB := self createClass: 'Endurant/Moment B' withStereotype: OntoUMLKind.
 	formal := self createAssociationFrom: endurantA to: endurantB with: OntoUMLDomainFormal new.

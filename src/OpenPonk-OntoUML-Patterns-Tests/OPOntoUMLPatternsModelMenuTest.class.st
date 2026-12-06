@@ -14,6 +14,56 @@ Class {
 	#tag : 'Commands'
 }
 
+{ #category : 'tests' }
+OPOntoUMLPatternsModelMenuTest >> assertRelatorPatternCommand: aCommandClass rendersControllerCount: expectedControllerCount [
+
+	| openedEditor patternModel material derivation derivationShape |
+	openedEditor := self executePatternCommand: aCommandClass.
+	patternModel := projectController project models first.
+	self assert: openedEditor diagramController controllers size equals: expectedControllerCount.
+	material := patternModel packagedElements detect: [ :eachElement |
+			            (eachElement isKindOf: OPUMLAssociation) and: [
+				            eachElement appliedStereotypes anySatisfy: [ :eachStereotype | eachStereotype class = OntoUMLMaterial ] ] ].
+	derivation := patternModel packagedElements detect: [ :eachElement |
+			              (eachElement isKindOf: OPUMLAssociation) and: [
+				              eachElement appliedStereotypes anySatisfy: [ :eachStereotype | eachStereotype class = OntoUMLDerivation ] ] ].
+	derivationShape := (openedEditor diagramController controllerForModel: derivation) diagramElement.
+	self assert: derivationShape isRendered description: 'Derivation edge must be rendered on the diagram'.
+	self assert: derivationShape isDerivation description: 'Derivation shape must recognize Derivation stereotype'.
+	self assert: derivationShape source modelElement name equals: 'Relator'.
+	self assert: derivationShape target modelElement identicalTo: material.
+	self
+		assert: derivationShape targetEndpointAnchor isNotNil
+		description: 'Derivation edge must attach an endpoint anchor onto the material edge'
+]
+
+{ #category : 'tests' }
+OPOntoUMLPatternsModelMenuTest >> executePatternCommand: aCommandClass [
+
+	| umlPlugin testEditor openedEditor context command |
+	umlPlugin := OPUmlClassEditorPlugin new.
+	testEditor := (OPEditor on: umlPlugin)
+		              workbench: mockWorkbench;
+		              yourself.
+	testEditor openEmptyModel: OntoUMLPatternController getEmptyModel.
+	openedEditor := nil.
+	(mockWorkbench stub openEditorOnDiagram: Any) will: [ :aDiagram |
+			openedEditor := (OPEditor on: umlPlugin)
+				                workbench: mockWorkbench;
+				                yourself.
+			openedEditor openEmptyModel: aDiagram modelElement.
+			openedEditor diagramController
+				canvasPresenter: OPHeadlessCanvasPresenter new;
+				diagramElement: aDiagram.
+			openedEditor ].
+	context := CmdSimpleToolContext for: testEditor.
+	command := aCommandClass new.
+	command readParametersFromContext: context.
+	command prepareFullExecutionInContext: context.
+	command execute.
+	^ openedEditor
+]
+
 { #category : 'running' }
 OPOntoUMLPatternsModelMenuTest >> setUp [
 
@@ -115,6 +165,18 @@ OPOntoUMLPatternsModelMenuTest >> testExecuteCommandAddsPatternModelDiagramAnnou
 		self assert: projectController controllers size equals: 2.
 		self assert: openedEditor diagramController controllers size equals: 3 ] ensure: [
 		projectController project announcer unsubscribe: self ]
+]
+
+{ #category : 'tests' }
+OPOntoUMLPatternsModelMenuTest >> testExecuteGeneralRelatorPatternCommandRendersAndLayoutsDerivation [
+
+	self assertRelatorPatternCommand: OPGeneralRelatorPatternCommand rendersControllerCount: 11
+]
+
+{ #category : 'tests' }
+OPOntoUMLPatternsModelMenuTest >> testExecuteGenericRelatorPatternCommandRendersAndLayoutsDerivation [
+
+	self assertRelatorPatternCommand: OPGenericRelatorPatternCommand rendersControllerCount: 7
 ]
 
 { #category : 'tests' }

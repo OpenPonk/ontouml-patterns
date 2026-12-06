@@ -12,7 +12,7 @@ Class {
 { #category : 'model creation' }
 GeneralRelatorPattern class >> getModel [
 
-	| model generalA generalB roleA roleB relator mediationA mediationB material |
+	| model generalA generalB roleA roleB relator mediationA mediationB material derivation |
 	model := OntoUMLPatternController getEmptyModel.
 	model name: self name asString , ' Model'.
 	generalA := self createClass: 'GeneralA' withStereotype: OntoUMLKind.
@@ -23,6 +23,7 @@ GeneralRelatorPattern class >> getModel [
 	mediationA := self createAssociationFrom: relator to: roleA with: OntoUMLMediation new.
 	mediationB := self createAssociationFrom: relator to: roleB with: OntoUMLMediation new.
 	material := self createAssociationFrom: roleA to: roleB with: OntoUMLMaterial new.
+	derivation := self createAssociationFrom: relator to: material with: OntoUMLDerivation new.
 	self createGeneralizationFor: generalA withSpecific: roleA.
 	self createGeneralizationFor: generalB withSpecific: roleB.
 	model packagedElements
@@ -33,6 +34,7 @@ GeneralRelatorPattern class >> getModel [
 		add: generalB;
 		add: mediationA;
 		add: mediationB;
-		add: material.
+		add: material;
+		add: derivation.
 	^ model
 ]

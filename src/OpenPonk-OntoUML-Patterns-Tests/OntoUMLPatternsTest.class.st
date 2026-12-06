@@ -39,6 +39,21 @@ OntoUMLPatternsTest >> assertClassesIn: aModel matchSpecs: classSpecs [
 ]
 
 { #category : 'helpers' }
+OntoUMLPatternsTest >> assertDerivation: anAssociation from: expectedSource to: expectedTarget [
+
+	self assert: anAssociation ownedEnds size equals: 2.
+	self assert: anAssociation memberEnds size equals: 2.
+	self assert: anAssociation ownedEnds first type identicalTo: expectedSource.
+	self assert: anAssociation ownedEnds second type identicalTo: expectedTarget.
+	anAssociation ownedEnds do: [ :eachEnd |
+			self assert: eachEnd name equals: ''.
+			self assert: eachEnd lowerValue value equals: 1.
+			self assert: eachEnd upperValue value equals: 1 ].
+	self assert: anAssociation appliedStereotypes size equals: 1.
+	self assert: anAssociation appliedStereotypes first class equals: OntoUMLDerivation
+]
+
+{ #category : 'helpers' }
 OntoUMLPatternsTest >> assertGeneralizationOf: specificClass to: generalName [
 
 	| generalization |
@@ -171,7 +186,7 @@ OntoUMLPatternsTest >> testFormalRelationPatternModel [
 { #category : 'tests' }
 OntoUMLPatternsTest >> testGeneralRelatorPatternModel [
 
-	| model associations mediations materials |
+	| model associations mediations materials derivations relator |
 	model := GeneralRelatorPattern getModel.
 	self assertValidPatternModel: model forPatternClass: GeneralRelatorPattern.
 	self assertClassesIn: model matchSpecs: {
@@ -192,12 +207,15 @@ OntoUMLPatternsTest >> testGeneralRelatorPatternModel [
 				OntoUMLRelator } }.
 	self assertGeneralizationOf: (self classNamed: 'SpecificA' in: model) to: 'GeneralA'.
 	self assertGeneralizationOf: (self classNamed: 'SpecificB' in: model) to: 'GeneralB'.
+	relator := self classNamed: 'Relator' in: model.
 	associations := model packagedElements select: [ :eachElement | eachElement isKindOf: OPUMLAssociation ].
-	self assert: associations size equals: 3.
+	self assert: associations size equals: 4.
 	mediations := associations select: [ :eachAssociation | eachAssociation appliedStereotypes first class = OntoUMLMediation ].
 	materials := associations select: [ :eachAssociation | eachAssociation appliedStereotypes first class = OntoUMLMaterial ].
+	derivations := associations select: [ :eachAssociation | eachAssociation appliedStereotypes first class = OntoUMLDerivation ].
 	self assert: mediations size equals: 2.
 	self assert: materials size equals: 1.
+	self assert: derivations size equals: 1.
 	self
 		assertAssociation: mediations first
 		from: 'Relator'
@@ -212,7 +230,8 @@ OntoUMLPatternsTest >> testGeneralRelatorPatternModel [
 		assertAssociation: materials first
 		from: 'SpecificA'
 		to: 'SpecificB'
-		stereotype: OntoUMLMaterial
+		stereotype: OntoUMLMaterial.
+	self assertDerivation: derivations first from: relator to: materials first
 ]
 
 { #category : 'tests' }
@@ -278,7 +297,7 @@ OntoUMLPatternsTest >> testGeneralizationRoleMixinPatternModel [
 { #category : 'tests' }
 OntoUMLPatternsTest >> testGenericRelatorPatternModel [
 
-	| model associations mediations materials |
+	| model associations mediations materials derivations relator |
 	model := GenericRelatorPattern getModel.
 	self assertValidPatternModel: model forPatternClass: GenericRelatorPattern.
 	self assertClassesIn: model matchSpecs: {
@@ -291,12 +310,15 @@ OntoUMLPatternsTest >> testGenericRelatorPatternModel [
 			{
 				'Relator'.
 				OntoUMLRelator } }.
+	relator := self classNamed: 'Relator' in: model.
 	associations := model packagedElements select: [ :eachElement | eachElement isKindOf: OPUMLAssociation ].
-	self assert: associations size equals: 3.
+	self assert: associations size equals: 4.
 	mediations := associations select: [ :eachAssociation | eachAssociation appliedStereotypes first class = OntoUMLMediation ].
 	materials := associations select: [ :eachAssociation | eachAssociation appliedStereotypes first class = OntoUMLMaterial ].
+	derivations := associations select: [ :eachAssociation | eachAssociation appliedStereotypes first class = OntoUMLDerivation ].
 	self assert: mediations size equals: 2.
 	self assert: materials size equals: 1.
+	self assert: derivations size equals: 1.
 	self
 		assertAssociation: mediations first
 		from: 'Relator'
@@ -311,7 +333,8 @@ OntoUMLPatternsTest >> testGenericRelatorPatternModel [
 		assertAssociation: materials first
 		from: 'EndurantA'
 		to: 'EndurantB'
-		stereotype: OntoUMLMaterial
+		stereotype: OntoUMLMaterial.
+	self assertDerivation: derivations first from: relator to: materials first
 ]
 
 { #category : 'tests' }
